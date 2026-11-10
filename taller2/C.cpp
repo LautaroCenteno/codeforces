@@ -26,48 +26,66 @@ typedef vector<bool> vbool;
 #define F first
 #define S second
 
-const int mINF = -1e9;
-unordered_map<int, int> orden;
+ll INF = 1e13;
+int n, m; ll t;
 
-int viaje(int v, int t, vector<vpi>& g, vi& dp){
-    if(t < 0){
-        return mINF;
+ll viaje(int v, int k, vector<vpi>& g, vvll& dp){
+    //cout << "v: " << v << " k: " << k << "\n";
+    if(k == 1 && v != n){
+        //cout << "NO LLEGO"  << "\n";
+        dp[v][k] = INF;
+        return dp[v][k];
     }
-    if(dp[v] != mINF) return dp[v];
-    int opt = mINF;
+    if(dp[v][k] != -1){
+        return dp[v][k];
+        //cout << "SEGUNDO IF"  << "\n";
+    } 
+    ll opt = INF;
     for(auto [u,p] : g[v]){
-        opt = max(opt, 1 + viaje(u,t-p,g,dp));
+        opt = min(opt, 1LL * p + viaje(u,k-1,g,dp));
     }
-    dp[v] = opt;
-    return dp[v];
+    dp[v][k] = opt;
+    return dp[v][k];
 }
 
 int main() {
-    
-    int n, m, t; cin >> n >> m >> t;
+    cin >> n >> m >> t;
     vector<vpi> g(n+1);
     F0(i,m){
-        int u, v, c; cin >> u >> v >> c;
+        int u, v; ll c; cin >> u >> v >> c;
         g[u].pb(make_pair(v,c));
     }
 
-    vi dp(n+1, vi(n+1, -1));
-    dp[1][1] = t;
-
-    int res = viaje(1,t,g,dp);
+    vvll dp(n+1, vll(n+1, -1));
+    dp[n][1] = 0;
+    for(int i = 2; i <= n; i++){
+        dp[n][i] = INF;
+    }
+    ll res = -1;
+    for(int i = n; i>=1; i--){
+        int valor = viaje(1,i,g,dp);
+        if(valor >=0 && valor <= t){
+            res = i; break;
+        }
+    }
     cout << res << "\n";
+    
     vi recorrido;
     recorrido.pb(1);
-    int actual = 1;
+    int na = 1;
+    int ka = res;
+    int va = dp[1][res];
     while(recorrido.size() != res){
-        for(auto [u,p] : g[actual]){
-            if(dp[u] == dp[actual]-1){
+        for(auto [u,p] : g[na]){
+            if(dp[u][ka - 1] == (va-p)){
                 recorrido.pb(u);
-                actual = u;
-                break;
+                na = u;
+                ka = ka-1;
+                va = va - p;
             }
         }
     }
+    
     F0(i,recorrido.size()) cout << recorrido[i] << " ";
     cout << "\n";
 
