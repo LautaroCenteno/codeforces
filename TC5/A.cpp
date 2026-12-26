@@ -26,25 +26,33 @@ typedef vector<bool> vbool;
 #define F first
 #define S second
 
-int main() {
-    int n; cin>>n;
-    vi v(n); F0(i,n) cin >> v[i];
-    int racha =1;
-    int res = 1;
-    int actual = v[0];
-    F1(i,n-1){
-        if(v[i]>=actual){
-            racha++;
-            actual = v[i];
-        }else{
-            if(racha>=res) res=racha;
-            racha = 1;
-            actual = v[i];
-        }
+void dfs(int v, vvi& g, vbool& visited, ll& res){
+    if(visited[v]) return;
+    visited[v] = true;
+    F0(i,g[v].size()){
+        if(visited[g[v][i]]){
+            res *= 2;
+            break;
+        } 
     }
-    if(racha>=res) res=racha;
+    for(int i = 0; i < g[v].size(); i++){
+        dfs(g[v][i], g, visited, res);
+    }
 
-    cout << res;
+}
+
+int main() {
+    int n,m; cin >> n >> m;
+    vvi g(n);
+    F0(i,m){
+        int x,y; cin >> x >> y;
+        g[x-1].pb(y-1);
+        g[y-1].pb(x-1);
+    }
+    vbool visited(n);
+    ll res = 1;
+    F0(i,n) dfs(i,g,visited,res);
+    cout << res << "\n";
     
     return 0;
 }

@@ -30,21 +30,34 @@ typedef vector<bool> vbool;
 
 int main() {
     int n,d; cin >> n >> d;
-    vector<double>() x(n);
-    vector<double> y(n);
-    vi w(n);
-    F0(i,n){
-        cin >> x[i] >> y[i] >> w[i];
+    vector<complex<long double>> v(n+1);
+    vi w(n+1);
+    F1(i,n){
+        int x,y,we; cin >> x >> y >> we;
+        complex<long double> p = {x,y};
+        v[i] = p;
+        w[i] = we;
     }
-    vector<double> cam1(n);
-    vi cam2(n);
-    F0(i,n){
-        cam1[i] = atan(y[i]/x[i]);
-        cam2[i] = atan(y[i]/(d-x[i]));
+    vector<pair<long double,complex<long double>>> ord0;
+    F1(i,n){
+        ord0.pb(mp(arg(v[i]),i));
     }
-    sort(cam1.begin(),cam1.end());
-    sort(cam2.begin(),cam2.end());
+    sort(ord0.begin(),ord0.end());
 
+
+    vector<complex<long double>> v_inv(n+1);
+    F1(i,n) v_inv[i] = {-v[i].real(),v[i].imag()};
+    int mov = -1;
+    F1(i,n){
+        if(v[i].real() > mov) mov = v[i].real();
+    }
+    mov += d-mov;
+    F1(i,n) v_inv[i].real(v_inv[i]+mov);
+    vector<pair<long double,complex<long double>>> ord1;
+    F1(i,n){
+        ord1.pb(mp(arg(v_inv[i]),i));
+    }
+    sort(ord1.begin(),ord1.end());
 
     return 0;
 }

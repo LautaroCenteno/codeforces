@@ -27,11 +27,24 @@ typedef vector<bool> vbool;
 #define S second
 
 int main() {
-    int t;cin >> t;
+    int t; cin >> t;
     while(t--){
         int n; cin>> n;
-        vi v(n);
-        F0(i,n) cin >> v[i];
+        vi a(n);
+        F0(i,n) cin >> a[i];
+        int m = -1;
+        int im = -1;
+        F0(i,n){
+            if(a[i] > m){m = a[i]; im = i;}
+        }
+        vi p(n);
+        p[n-1] = 0;
+        int vm = a[n-1];
+        for(int i = n-2; i >= 0; i--){
+            if(a[i] > vm){p[i] = p[i+1]+1; vm = a[i];} 
+            else p[i] = p[i+1];
+        }
+        cout << p[im] << "\n";
     }
 
     return 0;

@@ -29,17 +29,32 @@ typedef vector<bool> vbool;
 int main() {
     int t; cin >> t;
     while(t--){
-        vi v(n);
-        vi count)
-        int n, l, r; cin >> n >> l >> r;
-        F0(i,n){
-            cin>>v[i];
+        int n,l,r; cin >> n >> l >> r;
+        vi a(n);
+        F0(i,n) cin >> a[i];
+        sort(a.begin(),a.end());
+        int i = 0; int j = n-1;
+        int s = a[i] + a[j];
+        int res = 0;
+        while(i+1<=j){
+            if(s >= l && s <= r){
+                int m = 2;
+                while(a[i] == a[i+1] && i+1<j){
+                    i++;
+                    m++;
+                }
+                while(a[j] == a[j-1] && i+1<j){
+                    j--;
+                    m++;
+                }
+                ll v = m*(m-1)/2;
+                res += v;
+            } 
+            if(s < l) i++;
+            if(s > r) j--;
+            s = a[i] + a[j];
         }
-        sort(v.begin(),v.end());
-        int num;
-        F0(i,n){
-            
-        }
+        cout << res << "\n";
     }
 
     return 0;

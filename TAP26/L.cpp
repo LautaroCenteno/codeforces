@@ -26,47 +26,122 @@ typedef vector<bool> vbool;
 #define F first
 #define S second
 
-int main() {
-    int n; cin >> n;
-    int m; cin >> m;
-    vpi hash(m+1, {-1,-1});
-    int cant = 0;
-    vi v(n); 
-    F0(i,n){
-        cin >> v[i]; 
-        if(hash[v[i]] == mp(-1,-1)) hash[v[i]] = mp(i,i);
-        if (i > hash[v[i]].S) hash[v[i]].S = i;
-    } 
-    vi orden;
-    F0(i,m+1) if(hash[i] != mp(-1,-1)){cant++;orden.pb(i)}
-    if(n < 3){
-        cout << 1 << "\n";
-        return 0;
-    }
-    int res = 1;
-    int ord;
-    for(int i = 1; i < n; i++){
-        if(hash[orden[i]].S < hash[orden[i-1]].F && hash[orden[i]].F <= hash[orden[i-1]].S){
-            ord = 1;
-        }
-        if(hash[orden[i]].S < hash[orden[i-1]].F && hash[orden[i]].F <= hash[orden[i-1]].S){
-            ord = 0;
-        }
+int INF = 1e9;
 
-    }
-    for(int i = 2; i < n; i++){
-        if(ord == 0){
-            if(hash[orden[i]].S < hash[orden[i-1]].F){
-                res++;
-                ord = 1;
-            }
-        } else{
-            if(hash[orden[i]].F > hash[orden[i-1]].S){
-                res++;
-                ord = 0;
+void dijkstra(vi& distance, int x, vbool& visited, vector<vector<pair<int, int>>>& g){ //g[0][i] = <nodo vecino, peso de arista>
+    int n = g.size();
+    F0(i, n) distance[i] = INF;
+    distance[x] = 0;
+
+    priority_queue<pi, vpi, greater<pi>> q;  //<dist, nodo>
+    q.push(make_pair(distance[x], x));
+    while(!q.empty()){ // n cosas a la cola en total, cada nodo una sola vez
+        pair<int,int> v = q.top(); // logn
+        q.pop(); //logn
+        int a = v.second;
+        int dist = v.first;
+        if(visited[a]) continue;
+        visited[a] = true;
+        F0(i, g[a].size()){ // recorre todas las aristas como mucho, que son m
+            int b = g[a][i].first;
+            int dist2 = g[a][i].second;
+            if(distance[a]+dist2 < distance[b]){
+                distance[b] = distance[a]+dist2;
+                q.push(make_pair(distance[b], b)); // logn
             }
         }
     }
-    cout << cant << " " << res << "\n";
+}
+
+int main() {
+    int n,m; cin >> n >> m;
+    vi a(n);
+    F0(i,n) cin >> a[i];
+    vi index(n);
+    vpi s(n, {0,0});
+    F0(i,n) s[i].F = a[i];
+    F0(i,n) s[i].S = i;
+    sort(s.begin(), s.end());
+    
+    int c = 0;
+    F0(i,n){
+        while(i + 1 < n && s[i].F == s[i+1].F){
+            s[i].F = c;
+            s[i+1].F = c;
+            i++;
+        }
+        s[i].F = c;
+        c++;
+    } 
+    F0(i,n){
+        int ind = s[i].S;
+        int val = s[i].F;
+        a[ind] = val;
+    }
+
+    m = s[n-1].F+1;
+    int sobres = 0;
+    
+    vi pri(m,-1);
+    vi ult(m,-1);
+    F0(i,n){
+        if(pri[a[i]] == -1) pri[a[i]] = i;
+    }
+
+    F0(i,n){
+        ult[a[i]] = i;
+    }
+    /*
+    F0(i,m) cout << pri[i] << " ";
+    cout << "\n";
+    F0(i,m) cout << ult[i] << " ";
+    cout << "\n";
+    */
+
+    vi izq(m,-1);
+    vi der(m,-1);
+
+    F0(i,m-1){
+        if(pri[i] < ult[i+1]) der[i] = i+1;
+    }
+    F0(i,m-1){
+        if(ult[i] > pri[i+1]) izq[i] = i+1;
+    }
+    /*
+    F0(i,m) cout << izq[i] << " ";
+    cout << "\n";
+    F0(i,m) cout << der[i] << " ";
+    cout << "\n";
+    */
+
+    //0 a M-1 izquierda
+    //M a 2M-1 derecha
+    //2M a 3M estado
+    vector<vpi> g(3*m+1);
+    vi dist(3*m+1);
+    vbool visited(3*m+1);
+    
+    //Cada estado a su respectivo en el sobre y vice versa
+    F0(i,m){
+        g[2*m+i].pb({i,1});
+        g[2*m+i].pb({m+i,1});
+        g[i].pb({2*m+i,0});
+        g[m+i].pb({2*m+i,0});
+    }
+    //Cada pos del sobre a su siguiente
+    F0(i,m){
+        if(i == m-1) g[i].pb({3*m,0});
+        else if(izq[i] != -1) g[i].pb({izq[i],0});
+    }
+    F0(i,m){
+        if(i == m-1) g[m+i].pb({3*m,0});
+        else if(der[i] != -1) g[m+i].pb({m + der[i],0});
+    }
+
+    dijkstra(dist, 2*m, visited, g);
+
+    sobres = dist[3*m];
+    
+    cout << m << " " << sobres << "\n";
     return 0;
 }
