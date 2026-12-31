@@ -28,88 +28,61 @@ typedef vector<bool> vbool;
 
 int INF = 1e9;
 
-void dfs(int u, int s, vvi& g, vector<vpi>& g2, vi& w, vbool& visited, int d){
-    visited[s] = true;
-    for(int i = 0; i < g[s].size(); i++){
-        if(visited[g[s][i]]) continue;
-        if(w[g[s][i]]){
-            g2[u].pb(mp(g[s][i],d+1));
-            dfs(g[s][i],g[s][i],g,g2,w,visited,0);
-        } else{
-            dfs(u,g[s][i],g,g2,w,visited,d+1);
-        }
-        
-    }
-}
+
 
 int main() {
     int n; cin >> n;
-    vi w(n+1);
-    vvi g(n+1);
-    F1(i,n) cin >> w[i];
+    vi w(n);
+    vvi g(n);
+    F0(i,n) cin >> w[i];
     F0(i,n-1){
         int u,v; cin >> u >> v;
+        u--; v--;
         g[u].pb(v);
         g[v].pb(u);
     }
     vbool visited(n+1);
-    vi pi(n+1);
-    vi d(n+1);
-    int s = -1;
-    F1(i,n){
-        if(!w[i]){
-            s=i;
-            break;
-        }
+    vi dist(n);
+    vi origen(n);
+    queue<pi> q;
+    F0(i,n){
+        if(w[i] == 1){ q.push({i,0}); origen[i] = i; visited[i] = true;}
     }
-    vector<vpi> g2(n+1);
-    dfs(s,s,g,g2,w,visited,0);
-    int mn = INF;
-    F0(i,g2.size()){
-        F0(j,g2[i].size()){
-            if(i != s){
-                mn = min(mn, g2[i][j].S);
+    int minimo = INF;
+    ll cnt = 0;
+    while(!q.empty()){
+        int i = q.front().F;
+        int d = q.front().S;
+        q.pop();
+        
+        
+        for(auto v : g[i]){
+            if(!visited[v]){
+                q.push({v,d+1});
+                dist[v] = d+1; 
+                visited[v] = true;
+                origen[v] = origen[i];
+                continue;
+            }
+            if(origen[v] != origen[i]){
+                if(dist[i] + dist[v] + 1 < minimo){
+                    minimo = dist[i] + dist[v] + 1;
+                }
             }
         }
     }
-    vi root;
-
-    F0(i,g2[s].size()){
-        root.pb(g2[s][i].S);
-    }
-    sort(root.begin(),root.end());
-    if(root.size() >= 2){
-        mn = min(mn, root[0] + root[1]);
-    }
-    int cant = 0;
-    F0(i,g2.size()){
-        F0(j,g2[i].size()){
-            if(i != s){
-                if(g2[i][j].S == mn) cant++;
-            }
+    F0(i,n){
+        for(auto v : g[i]){
+            if(dist[i] + dist[v] + 1 == minimo && dist[i] == dist[v]) cnt++;
         }
     }
-    map<int,int> f;
-    F0(i,root.size()){
-        f[root[i]]++;
-    }
-    vi root_sin_rep;
-    int ult = -1;
-    F0(i,root.size()){
-        if(root[i] != ult){
-            root_sin_rep.pb(root[i]);
-            ult = root[i];
+    cnt /= 2;
+    F0(i,n){
+        ll k = 0;
+        for(auto v : g[i]){
+            if(dist[i] == dist[v] + 1 && dist[i] + dist[v] + 1 == minimo) k++;
         }
+        cnt += k*(k-1)/2;
     }
-    for(int x : root_sin_rep){
-        int y = mn - x;
-        if(y < x) continue;
-        if(x == y){
-            int c = f[x];
-            cant += c*(c-1)/2;
-        } else if(f.count(y)){
-            cant += f[x]*f[y];
-        }
-    }
-    cout << mn << " " << cant << "\n";
+    cout << minimo << " " << cnt << "\n";
 }   

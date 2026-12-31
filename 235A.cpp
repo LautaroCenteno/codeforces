@@ -26,30 +26,35 @@ typedef vector<bool> vbool;
 #define F first
 #define S second
 
-int gcd(ll a, ll b){
+ll gcd(ll a, ll b){
     if(b==0) return a;
     return gcd(b,a%b);
 }
 
+ll factorial(ll n){
+    if(n <= 1) return 1;
+    return n*factorial(n-1);
+}
+
 int main() {
     ll n; cin >> n;
-    ll a = n; 
-    ll b = -1; 
-    ll c = -1;
-    for(int i = n-1; i >= 0; i--){
-        if(gcd(i,a) == 1){
-            b = i;
-            break;
+    if(n<=3){
+        cout << factorial(n) << "\n";
+        return 0;
+    }
+    if(n&2 != 0){
+        cout << n*(n-1)*(n-2) << "\n";
+        return 0;
+    }
+    ll res = 0;
+    for(ll i = n; i >= n-50; i--){
+        for(ll j = n; j >= n-50; j--){
+            for(ll k = n; k >= n-50; k--){
+                if(gcd(i,j) == 1 && gcd(i,k) == 1 && gcd(j,k) == 1) res = max(res, i*j*k);
+            }
         }
     }
-    for(int i = n-1; i >= 0; i--){
-        if(i != a && i != b){
-            c = i;
-            break;
-        }
-    }
-
-    cout << a*b*c << "\n";
+    cout << res << "\n";
 
     return 0;
 }

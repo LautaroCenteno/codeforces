@@ -26,28 +26,43 @@ typedef vector<bool> vbool;
 #define F first
 #define S second
 
-ll mINF = -1e14;
-ll INF = 1e14;
+int n;
+int MAX = 1e9+1;
+int MIN = -1e9-1;
 
-ll juega(int i, int j, int skip, vll& a, vll& b, vector<vvll>& dp){
-    
+int solve(int i, int p, int t, vector<vvi>& dp, vector<vector<vbool>>& visited){
+    if(visited[i][p][t]) return dp[i][p][t];
+    if(p == 0){
+        int res = MIN;
+        res = max(res, solve(i,1,t+1,dp,visited));
+        REP(j,i+1,n) res = max(res, solve(j,1,0,dp,visited));
+        dp[i][p][t] = res;
+        visited[i][p][t] = true;
+        return dp[i][p][t];
+    }
+    if(p == 1){
+        int res = MAX;
+        res = min(res, solve(i,0,t+1,dp,visited));
+        REP(j,i+1,n) res = min(res, solve(j,0,0,dp,visited));
+        dp[i][p][t] = res;
+        visited[i][p][t] = true;
+        return dp[i][p][t];
+    }
+    return 0;
 }
 
 int main() {
-    int n; cin >> n;
-    vll a(n+1);
-    vll b(n+1);
-    F1(i,n) cin >> a[i];
-    F1(i,n) cin >> b[i];
-    vector<vvll> dp(n+1, vvll(2, vll(3)));
-    F0(i,n+1) dp[i][0][0] = mINF;
-    F0(i,n+1) dp[i][1][0] = INF;
-    F0(i,n+1) dp[i][0][1] = mINF;
-    F0(i,n+1) dp[i][1][1] = INF;
-    F0(i,n+1) dp[i][0][2] = a[i];
-    F0(i,n+1) dp[i][1][2] = b[i];
+    cin >> n;
+    vi a(n+1); F1(i,n) cin >> a[i];
+    vi b(n+1); F1(i,n) cin >> b[i];
+    vector<vvi> dp(n+1, vvi(2, vi(3)));
+    vector<vector<vbool>> visited(n+1, vector<vbool>(2, vbool(3)));
+    dp[n][0][0] = b[n];
+    visited[n][0][0] = true;
+    dp[n][1][0] = a[n];
+    visited[n][1][0] = true;
+    F0(i,n+1){ dp[i][0][2] = b[i]; visited[i][0][2] = true;}
+    F0(i,n+1){ dp[i][1][2] = a[i]; visited[i][1][2] = true;}
 
-    cout << dp[0][0] << "\n";
-
-    return 0;
+    cout << solve(0,0,0,dp,visited) << "\n";
 }
