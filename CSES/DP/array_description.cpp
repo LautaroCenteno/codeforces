@@ -34,13 +34,25 @@ int INF = 1e8;
 
 int main() {
     int n,m; cin >> n >> m;
-    vi a(n); F0(i,n) cin >> a[i];
-    vvi dp(n+1, vi(m+1));
-    dp[0][0] = 1;
-    F0(i,n){
-        F0(j,m){
-
+    vll a(n); F0(i,n) cin >> a[i];
+    vvll dp(n, vll(m+1));
+    if(a[0] == 0) F1(i,m) dp[0][m] = 1;
+    else dp[0][a[0]] = 1;
+    F1(i,n-1){
+        if(a[i] == 0){
+            dp[i][1] = dp[i-1][2];
+            dp[i][m] = dp[i-1][m-1];
+            REP(j,2,m-1) dp[i][j] = (dp[i-1][j-1] + dp[i-1][j-1])%MOD;
+        }
+        else{
+            if(a[i] == 1) dp[i][a[i]] = dp[i-1][2];
+            else if (a[i] == m) dp[i][a[i]] = dp[i-1][m-1];
+            else dp[i][a[i]] = (dp[i][a[i]-1] + dp[i][a[i]+1])%MOD;
         }
     }
-    
+    ll res = -1;
+    F0(i,m+1){
+        if(dp[n-1][i] > res) res = dp[n-1][i];
+    } 
+    cout << res << "\n";
 }

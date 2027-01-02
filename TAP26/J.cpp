@@ -39,19 +39,22 @@ bool tap(string& s, int i, int j, int k){
 int main() {
     string s; cin >> s;
     int n = s.size();
-    vector<vbool> dp(n+1, vbool(n+1));
+    vector<bitset<1000>> dp(n+1);
     F0(i,n+1){
-        dp[i][i] = true;
+        dp[i][i] = 1;
     }
     for(int i = 0; i < n-2; i++){
-        if(tap(s,i,i+1,i+2)) dp[i][i+3] = true;
+        if(tap(s,i,i+1,i+2)) dp[i][i+3] = 1;
     }
-    for(int t = 6; t <= n+1; t += 3){
+    for(int t = 6; t <= n+2; t += 3){
         for(int i = 0; i+t < n+1; i++){
             for(int x = i + 1; x < i+t-1; x += 3){
+                /*
                 for(int y = x + 1; y < i+t; y += 3){
                     if(tap(s,i,x,y) && dp[i+1][x] && dp[x+1][y] && dp[y+1][i+t]) dp[i][i+t] = true;
                 }
+                */
+                if(dp[i+1][x])
             }
         }
     }
