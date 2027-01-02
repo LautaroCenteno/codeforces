@@ -34,16 +34,25 @@ ll INF = 1e8;
 
 int main() {
     int t; cin >> t;
+    vll dp(1e6+1, -1);
+    dp[0] = 0;
+    dp[1] = 2;
+    vll f(1e6 + 1, -1);
+    f[0] = 0;
+    f[1] = 1;
+    vll d(1e6+1, -1);
+    d[0] = 0;
+    d[1] = 1;
+    int i = 2;
     while(t--){
         int n; cin >> n;
-        vll dp(n+1);
-        dp[0] = 0;
-        dp[1] = 2;
-        for(int i = 2; i <= n; i++){
-            dp[i] = dp[i-1]+2;
-            if(dp[i] > M) dp[i] -= M;
-            dp[i] = (dp[i]*2)%M;
+        for(; i <= n; i++){
+            if(2*f[i-1] >= M) f[i] = (2*f[i-1])%M;
+            else f[i] = 2*f[i-1];
+            d[i] = d[i-1] + f[i-1]*2;
+            dp[i] = dp[i-1]*2 + dp[i-1] + dp[i-1]/2;
         }
         cout << dp[n] << "\n";
     }
-}
+    F1(i,6) cout << dp[i] << "\n";
+}   
